@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Flux - 智能系统Agent</title>
+    <script src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <div class="app-container">
+      <!-- 侧边栏：系统监控 -->
+      <aside class="sidebar">
+        <div class="logo">
+          <h1>🤖 E-Flux</h1>
+          <p>智能系统 Agent</p>
+        </div>
+
+        <div class="system-status">
+          <h2>📊 系统状态</h2>
+          
+          <div class="status-card">
+            <div class="status-item">
+              <span class="label">CPU 使用率</span>
+              <div class="progress-bar">
+                <div id="cpu-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <span id="cpu-value" class="value">0%</span>
+            </div>
+
+            <div class="status-item">
+              <span class="label">内存使用率</span>
+              <div class="progress-bar">
+                <div id="memory-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <span id="memory-value" class="value">0%</span>
+            </div>
+
+            <div class="status-item">
+              <span class="label">磁盘使用率</span>
+              <div class="progress-bar">
+                <div id="disk-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <span id="disk-value" class="value">0%</span>
+            </div>
+
+            <div class="status-item">
+              <span class="label">健康评分</span>
+              <div id="health-score" class="score">--</div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button id="btn-refresh" class="btn btn-primary">🔄 刷新状态</button>
+            <button id="btn-clean" class="btn btn-warning">🧹 清理系统</button>
+            <button id="btn-optimize" class="btn btn-success">⚡ 优化内存</button>
+          </div>
+        </div>
+
+        <div class="ai-status">
+          <h2>🧠 AI 状态</h2>
+          <div id="ai-status-indicator" class="status-badge offline">离线</div>
+          <button id="btn-load-model" class="btn btn-secondary">加载 AI 模型</button>
+        </div>
+      </aside>
+
+      <!-- 主内容区：AI 对话 -->
+      <main class="main-content">
+        <div class="chat-container">
+          <div class="chat-header">
+            <h2>💬 对话式系统控制</h2>
+            <button id="btn-clear-chat" class="btn btn-small">清空对话</button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages">
+            <div class="message assistant">
+              <div class="message-content">
+                👋 你好！我是 E-Flux AI 助手，可以帮你：
+                <ul>
+                  <li>监控系统状态（CPU、内存、磁盘）</li>
+                  <li>清理系统垃圾文件</li>
+                  <li>优化内存使用</li>
+                  <li>管理后台进程</li>
+                </ul>
+                请告诉我你需要什么帮助？
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-container">
+            <input 
+              id="chat-input" 
+              type="text" 
+              placeholder="输入消息，例如：清理系统、分析状态、优化内存..."
+              autocomplete="off"
+            />
+            <button id="btn-send" class="btn btn-primary">发送</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 加载模型对话框 -->
+    <div id="model-dialog" class="modal">
+      <div class="modal-content">
+        <h3>加载 Qwen2.5 模型</h3>
+        <p>请选择本地 GGUF 格式的 Qwen2.5 模型文件路径</p>
+        <input id="model-path" type="text" placeholder="模型文件路径..." />
+        <div class="quick-paths">
+          <button class="btn btn-small btn-secondary" onclick="setModelPath('M:\\llm_models\\qwen2.5-7B\\Qwen2.5-VL-7B-Instruct-Q4_1.gguf')">
+            📁 使用已下载的模型
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cancel" class="btn btn-secondary">取消</button>
+          <button id="btn-confirm-load" class="btn btn-primary">加载</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
