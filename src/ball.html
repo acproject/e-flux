@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-Flux Ball</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+      }
+
+      html {
+        background: transparent !important;
+        width: 60px;
+        height: 60px;
+        overflow: hidden;
+        border-radius: 50%;
+        clip-path: circle(30px at 30px 30px);
+        -webkit-clip-path: circle(30px at 30px 30px);
+      }
+
+      body {
+        width: 60px;
+        height: 60px;
+        overflow: hidden;
+        background: transparent !important;
+        user-select: none;
+        -webkit-user-select: none;
+        border-radius: 50%;
+        clip-path: circle(30px at 30px 30px);
+        -webkit-clip-path: circle(30px at 30px 30px);
+      }
+
+      .ball {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.6);
+        transition: box-shadow 0.2s;
+        animation: pulse 2s infinite ease-in-out;
+      }
+
+      .ball:active {
+        cursor: grabbing;
+      }
+
+      .ball-icon {
+        font-size: 22px;
+        pointer-events: none;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          box-shadow: 0 4px 15px rgba(102, 126, 234, 0.6);
+        }
+        50% {
+          box-shadow: 0 4px 25px rgba(102, 126, 234, 0.9);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ball" id="ball">
+      <span class="ball-icon">🤖</span>
+    </div>
+
+    <script>
+      let invoke;
+      let tauriWindow;
+      let PhysicalPosition;
+
+      function initTauriApi() {
+        if (window.__TAURI__) {
+          invoke = window.__TAURI__.invoke || (window.__TAURI__.core && window.__TAURI__.core.invoke);
+          tauriWindow = window.__TAURI__.window || (window.__TAURI__.core && window.__TAURI__.core.window);
+          PhysicalPosition = tauriWindow && tauriWindow.PhysicalPosition;
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(initTauriApi, 200);
+      });
+
+      const ball = document.getElementById('ball');
+      let isDragging = false;
+      let dragStartMouse = null; // screenX/Y at mousedown
+      let dragStartWinPos = null; // window position at mousedown
+      let dragThreshold = 5;
+
+      ball.addEventListener('mousedown', async (e) => {
+        e.preventDefault();
+        dragStartMouse = { x: e.screenX, y: e.screenY };
+        isDragging = false;
+        // 记录窗口当前位置
+        if (tauriWindow && tauriWindow.getCurrentWindow) {
+          try {
+            const pos = await tauriWindow.getCurrentWindow().outerPosition();
+            dragStartWinPos = { x: pos.x, y: pos.y };
+          } catch (err) {
+            console.error('Failed to get window position:', err);
+          }
+        }
+      });
+
+      document.addEventListener('mousemove', async (e) => {
+        if (!dragStartMouse || !dragStartWinPos) return;
+
+        const dx = e.screenX - dragStartMouse.x;
+        const dy = e.screenY - dragStartMouse.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > dragThreshold) {
+          isDragging = true;
+          if (tauriWindow && tauriWindow.getCurrentWindow && PhysicalPosition) {
+            try {
+              await tauriWindow.getCurrentWindow().setPosition(
+                new PhysicalPosition(
+                  dragStartWinPos.x + dx,
+                  dragStartWinPos.y + dy
+                )
+              );
+            } catch (err) {
+              console.error('Failed to set window position:', err);
+            }
+          }
+        }
+      });
+
+      document.addEventListener('mouseup', async (e) => {
+        if (dragStartMouse) {
+          if (!isDragging && invoke) {
+            // 没有拖动 → 视为点击 → 显示主窗口
+            try {
+              await invoke('show_main_window');
+            } catch (err) {
+              console.error('Failed to show main window:', err);
+            }
+          }
+        }
+        isDragging = false;
+        dragStartMouse = null;
+        dragStartWinPos = null;
+      });
+    </script>
+  </body>
+</html>

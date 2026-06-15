@@ -69,6 +69,7 @@ const btnClean = document.getElementById("btn-clean");
 const btnOptimize = document.getElementById("btn-optimize");
 const btnLoadModel = document.getElementById("btn-load-model");
 const btnClearChat = document.getElementById("btn-clear-chat");
+const btnToggleBall = document.getElementById("btn-toggle-ball");
 const aiStatusIndicator = document.getElementById("ai-status-indicator");
 const modelDialog = document.getElementById("model-dialog");
 const modelPathInput = document.getElementById("model-path");
@@ -314,6 +315,18 @@ async function clearChatHistory() {
   }
 }
 
+// 切换悬浮球显示/隐藏
+let ballVisible = true;
+async function toggleBall() {
+  try {
+    const visible = await invoke("toggle_ball");
+    ballVisible = visible;
+    btnToggleBall.textContent = visible ? "🔵 隐藏悬浮球" : "🔵 显示悬浮球";
+  } catch (error) {
+    console.error("切换悬浮球失败:", error);
+  }
+}
+
 // 事件监听
 btnSend.addEventListener("click", sendMessage);
 chatInput.addEventListener("keypress", (e) => {
@@ -334,6 +347,7 @@ btnCancel.addEventListener("click", () => {
 });
 btnConfirmLoad.addEventListener("click", loadAiModel);
 btnClearChat.addEventListener("click", clearChatHistory);
+btnToggleBall.addEventListener("click", toggleBall);
 
 // 初始化
 let refreshInterval = null;
